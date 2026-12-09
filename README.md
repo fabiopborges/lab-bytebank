@@ -52,6 +52,6 @@ BFA com supervisor, A2A, MCP, snapshots e intervenção humana. **É desenho, n�
 - Garantir "nada é aprovado sem pessoa" é diferente de garantir "todo pedido chega à pessoa".
 
 ## Documentação
-- Governança: [princípios](docs/governanca/principios_eticos.md) e [time](docs/governanca/time_ia.md) ([planilha](docs/governanca/time_ia.xlsx))
-- Arquitetura: [pipeline RAG](docs/arquitetura/rag_pipeline.md), [grafo](docs/arquitetura/grafo.md), [multiagente](docs/arquitetura/multiagente.md), [A2A e MCP](docs/arquitetura/protocolos_a2a_mcp.md), [HITL](docs/arquitetura/hitl.md), [glossário](docs/arquitetura/glossario.md) ([planilha](docs/arquitetura/glossario.xlsx))
+- Governança: [princípios](docs/governanca/principios_eticos.md) e [time](docs/governanca/time_ia.md) ([Google Sheets](https://docs.google.com/spreadsheets/d/e/2PACX-1vT45aBomFO189QcSYNPN8jdCEV93HYSizMHmkXoiedlsWCagAy3jqOh_R_Hqt0ovzHrMn6WFuhbNZJ6/pubhtml))
+- Arquitetura: [pipeline RAG](docs/arquitetura/rag_pipeline.md), [grafo](docs/arquitetura/grafo.md), [multiagente](docs/arquitetura/multiagente.md), [A2A e MCP](docs/arquitetura/protocolos_a2a_mcp.md), [HITL](docs/arquitetura/hitl.md), [glossário](docs/arquitetura/glossario.md) ([Google Sheets](https://docs.google.com/spreadsheets/d/e/2PACX-1vSN80cI-hCk50V8OdEjfZncJv7zfrvdLRGKUHtCHhYhDp8a3PlgN-xWblE-RD0SrFisOayVWES6IjRG/pubhtml))
 - Decisões: [ADR-001](docs/arquitetura/ADR-001-rag-vs-finetuning.md), [ADR-002](docs/arquitetura/ADR-002-embeddings.md), [ADR-003](docs/arquitetura/ADR-003-metadados.md)

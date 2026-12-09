@@ -1,6 +1,6 @@
 # Time de IA do Bytebank
 
-Fonte da planilha: [`time_ia.csv`](time_ia.csv) (importar no Google Sheets).
+Planilha com a aba de carreira em Y: [Google Sheets](https://docs.google.com/spreadsheets/d/e/2PACX-1vT45aBomFO189QcSYNPN8jdCEV93HYSizMHmkXoiedlsWCagAy3jqOh_R_Hqt0ovzHrMn6WFuhbNZJ6/pubhtml).
 
 | Cargo | Nível | Relação com o projeto | Carreira em Y |
 |---|---|---|---|

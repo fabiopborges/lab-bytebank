@@ -1,5 +1,7 @@
 # Glossário
 
+Planilha: [Google Sheets](https://docs.google.com/spreadsheets/d/e/2PACX-1vSN80cI-hCk50V8OdEjfZncJv7zfrvdLRGKUHtCHhYhDp8a3PlgN-xWblE-RD0SrFisOayVWES6IjRG/pubhtml).
+
 | Termo | Definição | Exemplo no Bytebank |
 |---|---|---|
 | Embedding | Vetor que representa o significado de um texto | Vetor de "anuidade do cartão Gold" |
