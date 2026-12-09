@@ -5,9 +5,9 @@ from src.modal import mensagem_amigavel
 
 def test_erro_tecnico_nao_leva_segredos(monkeypatch):
     monkeypatch.setenv("GOOGLE_API_KEY", "chave-secreta")
-    monkeypatch.setenv("BYTEBANK_MCP_TOKENS", "token-ana=cli-001,token-bia=cli-002")
-    texto = detalhe(RuntimeError("429 key=outra chave-secreta token-bia Bearer abc.def"))
-    assert "429 key=[oculto] [oculto] [oculto] Bearer [oculto]" in texto
+    monkeypatch.setenv("BYTEBANK_MCP_TOKENS", "token-ana=cli-001;token-bia=cli-002")
+    texto = detalhe(RuntimeError("429 key=outra chave-secreta token-ana token-bia Bearer abc.def"))
+    assert "429 key=[oculto] [oculto] [oculto] [oculto] Bearer [oculto]" in texto
     assert detalhe(LLMIndisponivel(texto)) == texto
 
 

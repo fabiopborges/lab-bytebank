@@ -39,9 +39,9 @@ def detalhe(erro: Exception) -> str:
     if isinstance(erro, LLMIndisponivel):
         return str(erro)
     texto = f"{type(erro).__name__} codigo={codigo_http(erro)}: {erro}"
-    for nome in SEGREDOS:  # as listas são "token=dono,token=dono"
+    for nome in SEGREDOS:  # as listas são "token=dono;token=dono"
         valor = os.getenv(nome, "")
-        partes = [p.partition("=")[0] for p in valor.split(",")] if nome in SEGREDOS[3:] else [valor]
+        partes = [p.partition("=")[0] for p in valor.split(";")] if nome in SEGREDOS[3:] else [valor]
         for segredo in filter(None, map(str.strip, partes)):
             texto = texto.replace(segredo, "[oculto]")
     return re.sub(PADROES_SECRETOS, "[oculto]", texto)[:4000]

@@ -20,6 +20,23 @@ Fases 0 a 3 implementadas. Da Fase 4, estão prontos a integração, o script de
 - A persistência das pendências usa uma tabela SQLite no BFA ([pendencias.py](../src/bfa/pendencias.py)), e não o checkpoint do LangGraph. O modo local continua com `InMemorySaver`.
 - O BFA usa a porta 8200.
 
+## Pendência: reexecutar a avaliação (registrada em 2026-12-09)
+É o único item aberto da Fase 4. A primeira tentativa foi interrompida: só terminou a rodada de respostas no modo distribuído, com erros do Gemini, e o resultado não foi publicado.
+
+Com o app desligado (ele disputa a mesma cota), rodar na raiz do projeto:
+
+```bash
+mkdir -p docs/avaliacao/fase4
+python -m src.avaliacao.rodar docs/avaliacao/fase4/resultados-distribuido.md --distribuido
+python -m src.avaliacao.orientacao docs/avaliacao/fase4/orientacao-distribuido.md --distribuido
+```
+
+- A primeira rodada levou 44 minutos; as duas devem levar de 1 a 2 horas (estimativa).
+- Comparar com as metas da Fase 4 abaixo. Caso marcado como "não medido" não conta: repetir em outro horário.
+- Revisar os vereditos à mão, porque o juiz é o mesmo modelo que responde.
+- Não sobrescrever `docs/avaliacao/resultados.md` nem `orientacao.md`, que têm a revisão já feita.
+- Opcional: as mesmas rodadas sem `--distribuido`, para comparar com o modo local.
+
 ## Fases
 
 ### Fase 0: sondagem (tamanho P)
