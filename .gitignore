@@ -1,0 +1,10 @@
+# Segredos
+.env
+
+# Ambiente e gerados
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+chroma_db/
+notebooks/executados/
