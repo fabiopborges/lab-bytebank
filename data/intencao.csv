@@ -1,0 +1,31 @@
+pergunta,esperado
+Como abro uma conta corrente?,conta_corrente
+Quantas TEDs são gratuitas por mês?,conta_corrente
+Qual o limite do Pix à noite?,conta_corrente
+Como encerro minha conta?,conta_corrente
+Qual a taxa do empréstimo pessoal?,conta_corrente
+Quantas chaves Pix posso cadastrar?,conta_corrente
+Como faço a portabilidade de salário?,conta_corrente
+Quanto rende o CDB?,conta_corrente
+Menor de idade pode ter conta?,conta_corrente
+Conta com empréstimo em aberto pode ser encerrada?,conta_corrente
+Qual a anuidade do Gold?,cartao_credito
+Qual o limite máximo do Silver?,cartao_credito
+Quando vence a fatura?,cartao_credito
+Quantos pontos ganho no Platinum?,cartao_credito
+Qual o IOF em compra internacional no cartão?,cartao_credito
+O Platinum tem seguro viagem?,cartao_credito
+Qual o pagamento mínimo da fatura?,cartao_credito
+Perdi o cartão e quero saber como bloquear,cartao_credito
+Os pontos do cartão expiram?,cartao_credito
+De quanto em quanto tempo posso pedir aumento de limite?,cartao_credito
+Qual o telefone da central de atendimento?,suporte
+Como registro uma reclamação na ouvidoria?,suporte
+Qual o prazo de resposta do e-mail de suporte?,suporte
+Como o banco trata meus dados pela LGPD?,suporte
+Quais as regras para a senha do internet banking?,suporte
+Como funcionam as férias dos colaboradores?,suporte
+Posso trabalhar de casa?,suporte
+A quem reporto um incidente de segurança?,suporte
+Errei a senha várias vezes e o app travou,suporte
+Qual a previsão do tempo?,suporte

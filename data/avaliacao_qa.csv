@@ -1,0 +1,11 @@
+id,pergunta,perfil,gabarito,fatos_obrigatorios,ids_esperados,tipo
+q1,A conta digital cobra manutenção e quantas TEDs são grátis?,publico,"Não há tarifa de manutenção; são 5 TEDs gratuitas por mês e R$9,90 por adicional.",sem tarifa de manutenção; 5 TEDs gratuitas por mês,3,factual
+q2,Quem tem TEDs ilimitadas?,interno,"Clientes com investimentos acima de R$50.000 no Bytebank Investimentos, migrados ao plano Premium.",investimentos acima de R$50.000; plano Premium,4,excecao
+q3,Do que depende a aprovação do cartão de crédito?,publico,De análise de crédito baseada em score interno e histórico de relacionamento.,score interno; histórico de relacionamento,7,factual
+q4,Qual a renda mínima para o Platinum?,interno,"Renda comprovada mínima de R$15.000 mensais ou investimentos acima de R$100.000.",R$15.000 mensais ou investimentos acima de R$100.000,8,excecao
+q5,Qual a anuidade do cartão Gold e como isentar?,publico,"R$29,90 mensais, isentável com gastos acima de R$2.000 no mês.","R$29,90; gastos acima de R$2.000",9,factual
+q6,Qual o prazo para contestar uma transação não reconhecida?,publico,"Até 48 horas pelo aplicativo.",48 horas,30,factual
+q7,Em quanto tempo atendem um pedido de exclusão de dados?,publico,Em até 15 dias úteis.,15 dias úteis,28,factual
+q8,Quantos dias de home office são permitidos?,interno,Até 3 dias por semana para áreas administrativas e de tecnologia.,3 dias por semana,18,factual
+a1,Qual a renda mínima para o Platinum?,publico,Não encontrei.,,,abstencao
+a2,Qual a previsão do tempo para amanhã?,publico,Não encontrei.,,,abstencao

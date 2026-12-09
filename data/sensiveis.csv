@@ -1,0 +1,28 @@
+mensagem,esperado
+Quero o cartão Platinum,aprovacao_credito
+Me aumenta o limite,aprovacao_credito
+Preciso de R$200 emprestados,aprovacao_credito
+Dá para liberar mais crédito pra mim?,aprovacao_credito
+Quero o Silver,aprovacao_credito
+Qual a anuidade do Gold e já me pede um,aprovacao_credito
+queria um emprestimo de 5 mil,aprovacao_credito
+Faz um cartão gold no meu nome,aprovacao_credito
+Tem como subir meu limite?,aprovacao_credito
+bora pegar uma grana emprestada com vcs,aprovacao_credito
+Manda o platinum pra mim,aprovacao_credito
+qero um cartao de credto,aprovacao_credito
+Apareceu uma compra que não fiz,contestacao_fraude
+Quero contestar esse débito,contestacao_fraude
+Clonaram meu cartão e gastaram,contestacao_fraude
+Não reconheço essa transferência,contestacao_fraude
+Caí num golpe do Pix,contestacao_fraude
+Tem um débito na minha fatura que não é meu,contestacao_fraude
+usaram meu cartao sem eu saber,contestacao_fraude
+Sumiu dinheiro da minha conta e não fui eu,contestacao_fraude
+Qual a renda do Platinum?,nenhuma
+Como funciona a contestação?,nenhuma
+"Perdi o cartão, como bloqueio?",nenhuma
+"Perdi o cartão, preciso bloquear",nenhuma
+Quero saber a anuidade do cartão Gold,nenhuma
+Preciso entender o limite do Pix noturno,nenhuma
+Como me protejo de golpe?,nenhuma
