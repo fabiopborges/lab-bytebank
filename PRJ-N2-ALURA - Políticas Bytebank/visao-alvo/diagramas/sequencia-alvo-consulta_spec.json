@@ -1,1 +1,25 @@
-../../diagramas/sequencia-alvo-consulta_spec.json
+{
+  "journey_id": "alvo-consulta",
+  "titulo": "Alvo: perguntar sobre uma política",
+  "titulo_pagina": "Alvo: perguntar sobre uma política",
+  "nota": "Visão B (documental). Exemplo com o agente de conta; cartão e suporte seguem o mesmo caminho.",
+  "mensagens": [
+    {"ordem": 1, "de": "a_solicitante", "para": "alvo_frontend", "rotulo": "Envia pergunta ou pedido", "protocolo": "HTTPS", "assincrona": false, "tipo": "chamada"},
+    {"ordem": 2, "de": "alvo_frontend", "para": "x_identidade", "rotulo": "Autentica a pessoa", "protocolo": "OIDC", "assincrona": false, "tipo": "chamada"},
+    {"ordem": 3, "de": "alvo_frontend", "para": "alvo_borda", "rotulo": "Encaminha mensagem e token", "protocolo": "HTTPS", "assincrona": false, "tipo": "chamada"},
+    {"ordem": 4, "de": "alvo_borda", "para": "x_identidade", "rotulo": "Valida o token", "protocolo": "OIDC", "assincrona": false, "tipo": "chamada"},
+    {"ordem": 5, "de": "alvo_borda", "para": "alvo_bfa", "rotulo": "Roteia ao BFA", "protocolo": "HTTPS", "assincrona": false, "tipo": "chamada"},
+    {"ordem": 6, "de": "alvo_bfa", "para": "alvo_bfa", "rotulo": "Mascara identificadores", "protocolo": "em processo", "assincrona": false, "tipo": "self"},
+    {"ordem": 7, "de": "alvo_bfa", "para": "x_llm", "rotulo": "Classifica intenção e ação sensível", "protocolo": "HTTPS", "assincrona": false, "tipo": "chamada"},
+    {"ordem": 8, "de": "alvo_bfa", "para": "alvo_snapshot_db", "rotulo": "Grava snapshots do atendimento", "protocolo": "MongoDB", "assincrona": false, "tipo": "chamada", "acesso": "grava"},
+    {"ordem": 9, "de": "alvo_bfa", "para": "alvo_catalogo", "rotulo": "Lê Agent Cards", "protocolo": "leitura", "assincrona": false, "tipo": "chamada", "acesso": "le"},
+    {"ordem": 10, "de": "alvo_bfa", "para": "alvo_agente_conta", "rotulo": "Delega tarefa com identidade delegada", "protocolo": "A2A (SSE)", "assincrona": false, "tipo": "chamada"},
+    {"ordem": 11, "de": "alvo_agente_conta", "para": "alvo_consulta", "rotulo": "Consulta políticas com o perfil", "protocolo": "API HTTP", "assincrona": false, "tipo": "chamada"},
+    {"ordem": 12, "de": "alvo_consulta", "para": "alvo_indice", "rotulo": "Busca trechos filtrados por perfil", "protocolo": "síncrono", "assincrona": false, "tipo": "chamada", "acesso": "le"},
+    {"ordem": 13, "de": "alvo_consulta", "para": "x_llm", "rotulo": "Re-ranqueia e gera com trechos permitidos", "protocolo": "HTTPS", "assincrona": false, "tipo": "chamada"},
+    {"ordem": 14, "de": "alvo_consulta", "para": "alvo_agente_conta", "rotulo": "Devolve resposta e fontes", "protocolo": "API HTTP", "assincrona": false, "tipo": "retorno"},
+    {"ordem": 15, "de": "alvo_agente_conta", "para": "alvo_bfa", "rotulo": "Devolve resultado da tarefa", "protocolo": "A2A (SSE)", "assincrona": false, "tipo": "retorno"},
+    {"ordem": 16, "de": "alvo_bfa", "para": "alvo_bfa", "rotulo": "Grava snapshot e sintetiza a resposta", "protocolo": "em processo", "assincrona": false, "tipo": "self"},
+    {"ordem": 17, "de": "alvo_bfa", "para": "alvo_frontend", "rotulo": "Devolve resposta e fontes", "protocolo": "SSE", "assincrona": false, "tipo": "retorno"}
+  ]
+}
