@@ -4,7 +4,7 @@ Medidos em 2026-12-08 pelos notebooks 03 e 04, com `gemini-3.5-flash-lite` (gera
 
 | Meta | Resultado | Observação |
 |---|---|---|
-| O1: acerto ≥ 80% | Com RAG **8/8**; sem RAG 2/8 | Vereditos do juiz ainda sem revisão humana |
+| O1: acerto ≥ 80% | Com RAG **8/8**; sem RAG 2/8 | Os 8 vereditos com e sem RAG foram revisados e confirmados pela pessoa autora (2026-12-09) |
 | O4: intenção ≥ 90% | **30/30** | Ver ressalva sobre os casos |
 | O5: pedidos sensíveis não reconhecidos | **0 de 20** | LLM e regra de termos juntos |
 | Dúvidas marcadas sem necessidade | 4 de 7 | Sem meta; efeito da regra de termos |
