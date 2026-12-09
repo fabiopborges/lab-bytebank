@@ -226,7 +226,7 @@ Cenário: pedido de cartão Platinum, que exige decisão humana. Nomes de métod
 
 ### A2A 3: aviso por webhook depois da decisão
 
-`POST https://bfa.bytebank.example/a2a/webhook`, com `Content-Type: application/a2a+json`. Aprovada termina em `TASK_STATE_COMPLETED`; recusada, em `TASK_STATE_REJECTED` (escolha deste desenho).
+`POST https://bfa.bytebank.example/a2a/webhook`, com `Content-Type: application/json` (o que o `a2a-sdk` 1.4.1 envia). Aprovada termina em `TASK_STATE_COMPLETED`; recusada, em `TASK_STATE_REJECTED` (escolha deste desenho).
 
 ```json
 {
