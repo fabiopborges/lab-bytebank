@@ -28,3 +28,5 @@ Testes de 2026-12-09, Python 3.14.10, em ambiente separado, com servidor e clien
 - Nova tentativa quando o webhook falha. O polling continua como reserva.
 - SSE (`SendStreamingMessage`).
 - Quem pode decidir uma tarefa: o exemplo não tinha autenticação no A2A, então qualquer chamador local decidiria. A Fase 3 precisa exigir o token do BFA.
+
+**Depois, na Fase 2:** SSE e persistência do webhook após reinício foram testados (`tests/test_agentes_a2a.py`), e o A2A passou a exigir token. Continua sem teste a nova tentativa de webhook.

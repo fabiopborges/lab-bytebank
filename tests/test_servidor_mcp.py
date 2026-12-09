@@ -3,14 +3,10 @@
 import asyncio
 import json
 import re
-import socket
-import threading
-import time
 from concurrent.futures import ThreadPoolExecutor
 
 import httpx2
 import pytest
-import uvicorn
 from mcp.client import Client
 from mcp.client.streamable_http import streamable_http_client
 from mcp.shared.exceptions import MCPError
@@ -18,6 +14,7 @@ from mcp.shared.exceptions import MCPError
 from src import config
 from src.servidor_mcp.banco import Banco
 from src.servidor_mcp.servidor import RECUSA, criar_servidor, ler_tokens
+from tests.servidor_local import no_ar
 
 ANA, BIA, NOVO = "token-a", "token-b", "token-sem-conta"
 TOKENS = {ANA: "cli-001", BIA: "cli-002", NOVO: "cli-999"}
@@ -31,20 +28,8 @@ def banco(tmp_path):
 
 @pytest.fixture
 def url(banco):
-    with socket.socket() as s:
-        s.bind(("127.0.0.1", 0))
-        porta = s.getsockname()[1]
-    base = f"http://127.0.0.1:{porta}"
-    app = criar_servidor(TOKENS, banco, base).streamable_http_app()
-    servidor = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=porta, log_level="critical"))
-    linha = threading.Thread(target=servidor.run, daemon=True)
-    linha.start()
-    while not servidor.started:
-        assert linha.is_alive(), "servidor não subiu"
-        time.sleep(0.02)
-    yield f"{base}/mcp"
-    servidor.should_exit = True
-    linha.join(5)
+    with no_ar(lambda base: criar_servidor(TOKENS, banco, base).streamable_http_app()) as base:
+        yield f"{base}/mcp"
 
 
 def no_cliente(url, token, acao):

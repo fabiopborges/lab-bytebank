@@ -1,6 +1,17 @@
 # Protocolos A2A e MCP
 
-**Estado:** o servidor MCP está implementado ([código](../../src/servidor_mcp/servidor.py)), ainda sem ligação com o chatbot. A2A é só desenho.
+**Estado:** o [servidor MCP](../../src/servidor_mcp/servidor.py) e os [três agentes A2A](../../src/a2a_agentes/) estão implementados em localhost, ainda sem ligação com o chatbot. O BFA é só desenho.
+
+## Como os agentes decidem (implementado)
+| Passo | Regra |
+|---|---|
+| Quem chama | Só quem tem o token do BFA; sem ele, apenas o Agent Card é público |
+| Perfil | Vem em `message.metadata.perfil`; ausente ou inválido vira `publico` |
+| Pedido sensível | `metadata.acao_sensivel` ou os termos da mensagem; o chamador não consegue rebaixar |
+| Pendência | `TASK_STATE_WORKING`, com `protocolo` próprio da tarefa |
+| Decisão | Novo `SendMessage` na mesma tarefa, com parte `data`: `decisao`, `decisao_id` (o protocolo), `acao`, `argumentos` |
+| Titular | Token no cabeçalho `X-Bytebank-Titular-Token`, que não fica gravado na tarefa |
+| Execução | Só se o servidor MCP achar a aprovação registrada; qualquer falha mantém a pendência |
 
 Exemplos prontos: [mensagens A2A e schemas MCP](#exemplos-de-mensagens-a2a-e-schemas-mcp).
 
@@ -159,7 +170,7 @@ Os campos pedidos no projeto são **nome** (`name`), **descrição** (`descripti
 
 ## Exemplos de mensagens A2A e schemas MCP
 
-Cenário: pedido de cartão Platinum, que exige decisão humana. Nomes de métodos e campos seguem a **A2A 1.0.0** e o **MCP, revisão 2026-07-28**, consultados em 2026-12-09. Os pedidos MCP são testados contra o servidor real (`tests/test_servidor_mcp.py`); os exemplos A2A são de desenho.
+Cenário: pedido de cartão Platinum, que exige decisão humana. Nomes de métodos e campos seguem a **A2A 1.0.0** e o **MCP, revisão 2026-07-28**, consultados em 2026-12-09. Os exemplos são testados contra os serviços reais (`tests/test_servidor_mcp.py` e `tests/test_agentes_a2a.py`). As URLs `bytebank.example` são ilustrativas: os serviços rodam em `127.0.0.1`.
 
 ### A2A 1: supervisor envia a tarefa ao agente de cartão (`SendMessage`)
 
