@@ -29,16 +29,14 @@ Notebooks das etapas 3 e 4: `python notebooks/executar.py` (sem chave usam um LL
 BFA, três agentes A2A e servidor MCP, cada um em um processo.
 
 1. No `.env`, preencher `APPROVER_CODE`, `BYTEBANK_MCP_TOKENS`, `BYTEBANK_A2A_TOKEN` e `BYTEBANK_USUARIOS` (formatos em `.env.example`) e definir `BYTEBANK_MODO=distribuido`.
-2. Rodar, cada comando em um terminal:
+2. Subir tudo (Ctrl+C encerra):
 
 ```bash
-python -m src.servidor_mcp.servidor        # porta 8100
-python -m src.a2a_agentes.servidor conta   # 8101
-python -m src.a2a_agentes.servidor cartao  # 8102
-python -m src.a2a_agentes.servidor suporte # 8103
-python -m src.bfa.servidor                 # 8200
-python app.py                              # interface
+python scripts/subir_tudo.py   # MCP 8100, agentes 8101-8103, BFA 8200, interface 7860
 ```
+O script não sobe nada se alguma porta já estiver em uso.
+
+Quando uma chamada falha, a interface abre uma modal com o erro técnico (chaves e tokens ocultados).
 
 Na interface, cada pessoa informa o token de `BYTEBANK_USUARIOS`, que define o perfil e o titular. O aprovador escolhe, no painel, a operação a executar.
 
@@ -55,7 +53,7 @@ flowchart LR
 **Tecnologias:** Python, LangGraph, LangChain, ChromaDB, `multilingual-e5-small` (local), Gemini `gemini-3.5-flash-lite`, Gradio, Pydantic.
 
 ## Arquitetura multiagente (visão-alvo)
-BFA com supervisor, A2A, MCP, snapshots e intervenção humana. **Implementada em localhost, no modo distribuído (opcional); o padrão continua sendo o modo local.** [Código do diagrama](docs/arquitetura/multiagente.md).
+BFA com supervisor, A2A, MCP, snapshots e intervenção humana. **Implementada em parte, em localhost, no [modo distribuído](#modo-distribuído-opcional)** ([o que existe e o que não](docs/arquitetura/multiagente.md)). [Código do diagrama](docs/arquitetura/multiagente.md).
 
 ![Arquitetura multiagente do Bytebank](docs/arquitetura/multiagente.png)
 

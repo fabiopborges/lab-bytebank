@@ -16,7 +16,7 @@ Tudo roda em um processo. O código já separa as peças que precisaremos separa
 | `app.py` chamando `Atendimento` direto | Gradio chamando o BFA por HTTP |
 
 ## Andamento
-Fases 0 a 3 implementadas; falta a Fase 4. Duas mudanças em relação ao plano:
+Fases 0 a 3 implementadas. Da Fase 4, estão prontos a integração, o script de subida e a documentação; **a reexecução da avaliação está pendente**, por erros e limite de requisições do Gemini gratuito, e por isso ainda não há medida de que não houve regressão. Duas mudanças em relação ao plano:
 - A persistência das pendências usa uma tabela SQLite no BFA ([pendencias.py](../src/bfa/pendencias.py)), e não o checkpoint do LangGraph. O modo local continua com `InMemorySaver`.
 - O BFA usa a porta 8200.
 

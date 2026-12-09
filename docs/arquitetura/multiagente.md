@@ -1,6 +1,15 @@
-# Arquitetura multiagente (visão-alvo, documental)
+# Arquitetura multiagente (visão-alvo)
 
-**Não implementada.** O protótipo executa o [grafo](grafo.md) em um único processo.
+O diagrama é a visão-alvo. Parte dela está implementada em localhost, no **modo distribuído** (opcional); o modo padrão executa o [grafo](grafo.md) em um único processo.
+
+| Peça do diagrama | Situação |
+|---|---|
+| BFA com supervisor, catálogo de Agent Cards | Implementado ([código](../../src/bfa/)) |
+| Agentes de conta, cartão e suporte por A2A | Implementado ([código](../../src/a2a_agentes/)) |
+| Servidor MCP: ferramentas, recursos e prompts | Implementado ([código](../../src/servidor_mcp/)); os agentes usam só as ferramentas |
+| Decisão humana | Implementado no BFA, com aprovador simulado |
+| Snapshots | Parcial: pendências e tarefas em SQLite; não há fotografia antes e depois de cada passo |
+| API Gateway / Load Balancer e autenticação real | Não implementado: tokens fixos, só em `127.0.0.1` |
 
 ```mermaid
 flowchart LR

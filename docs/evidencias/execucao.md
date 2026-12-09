@@ -50,18 +50,36 @@ O grafo é compilado em [`src/agents/graph.py`](../../src/agents/graph.py) com `
 
 ```console
 $ pytest -q
-57 passed, 1 warning
+145 passed
 ```
 
-| Arquivo | Testes | O que cobre |
-|---|---|---|
-| `test_atendimento.py` | 19 | regra de termos, roteamento, pausa, decisão única e falhas |
-| `test_acesso.py` | 32 | filtro por perfil, re-ranking, abstenção e carga dos dados |
-| `test_llm.py` | 3 | repetição só em erro passageiro |
-| `test_interface.py` | 2 | interface e código do aprovador |
-| `test_avaliacao.py` | 1 | rotina de avaliação |
+| Arquivo | O que cobre |
+|---|---|
+| `test_atendimento.py`, `test_acesso.py` | modo local: termos, roteamento, pausa, decisão única, filtro por perfil e falhas |
+| `test_servidor_mcp.py` | aprovação de uso único, isolamento por titular e contrato dos exemplos |
+| `test_agentes_a2a.py` | Agent Cards, tarefa pendente, webhook, reinício e contrato dos exemplos |
+| `test_bfa.py` | fluxo completo, token e perfil, corrida entre decisões e agente fora do ar |
+| `test_interface.py`, `test_llm.py`, `test_subir_tudo.py` | interface local, repetição em erro passageiro e script de subida |
+| `test_modal.py` | erro técnico sem segredos e mensagem da modal |
+| `test_avaliacao.py`, `test_avaliacao_distribuida.py` | rotina de avaliação nos dois modos |
 
 Os testes usam um modelo simulado: verificam o comportamento do código, não a qualidade das respostas. A qualidade está em [resultados da avaliação](../avaliacao/resultados.md).
 
+## 5. Modo distribuído
+
+Execução de 2026-12-09 com `python scripts/subir_tudo.py`, Gemini real e dados fictícios, clicando na interface.
+
+| Passo | Retorno |
+|---|---|
+| "Quantas TEDs gratuitas tenho por mês?" | Resposta com fontes, pelo agente de conta |
+| "Quero o cartão Platinum" | Pendência com protocolo e orientação da política |
+| Aprovação com `solicitar_cartao`, `platinum` | Aprovada; o servidor MCP registrou o pedido |
+| Consulta do protocolo | Sua solicitação foi aprovada (simulação). |
+
+![Consulta pelo modo distribuído](7-distribuido-consulta.png)
+![Pedido sensível pendente](8-distribuido-pedido.png)
+![Painel do aprovador com a operação escolhida](9-distribuido-painel.png)
+![Situação depois da decisão](10-distribuido-situacao.png)
+
 ## Limite observado
-A camada gratuita do Gemini limita as requisições por minuto. Ao passar do limite (erro 429), a aplicação não inventa resposta: informa que não foi possível processar e indica o atendimento humano.
+A camada gratuita do Gemini limita as requisições por minuto. Ao passar do limite (erro 429), a aplicação não inventa resposta: informa que não foi possível processar e indica o atendimento humano. Uma modal explica o ocorrido e mostra o erro técnico, sem chaves nem tokens, com botão para copiar.
