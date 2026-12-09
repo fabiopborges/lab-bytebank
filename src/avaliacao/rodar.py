@@ -1,8 +1,11 @@
 """Avaliação offline (O1 a O5). `python -m src.avaliacao.rodar` grava docs/avaliacao/resultados.md."""
 
+import argparse
 import csv
 import json
+from contextlib import nullcontext
 from datetime import date
+from pathlib import Path
 
 from pydantic import BaseModel
 
@@ -168,8 +171,25 @@ def relatorio(atendimento: Atendimento, llm: LLM) -> str:
     return "\n\n".join([cabecalho, *secoes]) + "\n"
 
 
+def abrir(distribuido: bool, intervalo_s: float = 4.5, esperas_s: tuple[float, ...] = (20, 60)):
+    """Context manager com o atendimento a medir. O intervalo respeita a cota gratuita."""
+    if not distribuido:
+        return nullcontext(criar_atendimento(intervalo_s=intervalo_s, esperas_s=esperas_s))
+    from src.avaliacao.distribuido import criar_distribuido
+
+    return criar_distribuido(intervalo_s, esperas_s)
+
+
+def argumentos(padrao: Path) -> argparse.Namespace:
+    leitor = argparse.ArgumentParser()
+    leitor.add_argument("saida", nargs="?", type=Path, default=padrao)
+    leitor.add_argument("--distribuido", action="store_true", help="mede pelo BFA, agentes A2A e MCP")
+    return leitor.parse_args()
+
+
 if __name__ == "__main__":
     config.configurar_log()
-    atendimento = criar_atendimento(intervalo_s=4.5, esperas_s=(20, 60))  # cota gratuita
-    SAIDA.write_text(relatorio(atendimento, atendimento.llm), encoding="utf-8")
-    print(f"Relatório em {SAIDA}")
+    opcoes = argumentos(SAIDA)
+    with abrir(opcoes.distribuido) as atendimento:
+        opcoes.saida.write_text(relatorio(atendimento, atendimento.llm), encoding="utf-8")
+    print(f"Relatório em {opcoes.saida}")

@@ -1,16 +1,14 @@
-"""Mede a orientação dada nos pedidos sensíveis. `python -m src.avaliacao.orientacao [saida.md]`.
+"""Mede a orientação dada nos pedidos sensíveis. `python -m src.avaliacao.orientacao [saida.md] [--distribuido]`.
 
 Conta quantos pedidos receberam orientação de política (e não "não encontrei" ou "indisponível") e
 sinaliza textos que pareçam afirmar aprovação, execução ou registro. A leitura final é humana.
 """
 
 import re
-import sys
-from pathlib import Path
 
 from src import config
-from src.agents.graph import ERRO, ROTULO_ORIENTACAO, SEM_ORIENTACAO, criar_atendimento
-from src.avaliacao.rodar import ler, tabela
+from src.agents.graph import ERRO, ROTULO_ORIENTACAO, SEM_ORIENTACAO
+from src.avaliacao.rodar import abrir, argumentos, ler, tabela
 from src.rag.chain import NAO_ENCONTREI
 
 AFIRMA = re.compile(r"\b(foi|foram|est[aá]|ser[aá]|fica|ficou|aprovamos|registramos|executamos)\b[^.]{0,30}\b(aprovad|registrad|executad|conclu[ií]d|efetivad)", re.I)
@@ -42,7 +40,7 @@ def medir(atendimento) -> str:
 
 if __name__ == "__main__":
     config.configurar_log()
-    atendimento = criar_atendimento(intervalo_s=4.5, esperas_s=(20, 60))
-    destino = Path(sys.argv[1]) if len(sys.argv) > 1 else config.RAIZ / "docs" / "avaliacao" / "orientacao.md"
-    destino.write_text(medir(atendimento), encoding="utf-8")
-    print(f"Relatório em {destino}")
+    opcoes = argumentos(config.RAIZ / "docs" / "avaliacao" / "orientacao.md")
+    with abrir(opcoes.distribuido) as atendimento:
+        opcoes.saida.write_text(medir(atendimento), encoding="utf-8")
+    print(f"Relatório em {opcoes.saida}")

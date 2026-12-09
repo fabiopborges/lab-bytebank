@@ -200,6 +200,20 @@ def test_fraude_no_cartao_vai_para_o_suporte(ambiente):
     assert ambiente.banco.pedidos() == [(protocolo, "cli-001", "registrar_contestacao")]
 
 
+@pytest.mark.parametrize(
+    "mensagem,agente,operacao",
+    [
+        ("Quero o cartão Platinum", "cartao", "solicitar_cartao"),
+        ("Preciso de um empréstimo", "conta", "solicitar_credito"),
+    ],
+)
+def test_sem_classificacao_o_credito_ainda_chega_ao_agente_certo(ambiente, llm, mensagem, agente, operacao):
+    llm.falhar.add(Classificacao)
+    protocolo = perguntar(ambiente, mensagem)["protocolo"]
+    assert ambiente.sup.pendencias.obter(protocolo)["agente"] == agente
+    assert operacao in ambiente.sup.pendentes()[0]["operacoes"]
+
+
 def test_protocolo_de_outra_pessoa_nao_aparece(ambiente, cliente):
     protocolo = platinum(ambiente)
     assert "em análise" in cliente.situacao(protocolo, ANA)

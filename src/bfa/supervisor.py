@@ -18,6 +18,7 @@ from src.a2a_agentes.executor import CABECALHO_TITULAR, FERRAMENTAS_POR_TIPO
 from src.agents.graph import ERRO, ROTULO_ORIENTACAO, SEM_ORIENTACAO, SITUACOES, TEXTO_ANALISE, classificar
 from src.bfa.pendencias import Pendencias
 from src.llm import LLM
+from src.texto import normalizar
 from src.servidor_mcp.banco import Banco
 
 log = logging.getLogger("bytebank.bfa")
@@ -50,10 +51,12 @@ class Supervisor:
         pendencias: Pendencias,
         clientes: Path,
         webhook: str,
+        espera_s: float = 120,
     ):
         if not token_a2a:
             raise ValueError("nenhum token configurado (BYTEBANK_A2A_TOKEN)")
         self.llm, self.agentes, self.tokens_titular = llm, agentes, tokens_titular
+        self.espera_s = espera_s
         self.banco, self.pendencias, self.webhook = banco, pendencias, webhook
         self.clientes = json.loads(clientes.read_text(encoding="utf-8"))
         self.segredo_webhook = segredo_do_webhook(token_a2a)
@@ -83,7 +86,7 @@ class Supervisor:
             cabecalhos[CABECALHO_TITULAR] = self.tokens_titular[titular]
         corpo = {"jsonrpc": "2.0", "id": 1, "method": metodo, "params": parametros}
         try:
-            resposta = httpx.post(self.agentes[agente], json=corpo, headers=cabecalhos, timeout=120)
+            resposta = httpx.post(self.agentes[agente], json=corpo, headers=cabecalhos, timeout=self.espera_s)
             return resposta.raise_for_status().json()["result"]
         except (httpx.HTTPError, KeyError, ValueError):
             log.warning("etapa=a2a status=falha agente=%s metodo=%s", agente, metodo)
@@ -105,6 +108,8 @@ class Supervisor:
         sensivel = tipo != "nenhuma"
         # Só o agente de suporte registra contestação, mesmo quando o assunto é cartão.
         dominio = "suporte" if tipo == "contestacao_fraude" else intencao
+        if tipo == "aprovacao_credito" and dominio == "suporte":
+            dominio = _dominio_do_credito(mensagem)
         agente = self._agente_do_dominio(dominio)
         configuracao = None
         if sensivel:
@@ -243,6 +248,14 @@ class Supervisor:
         if item is None or (item["titular"] and item["titular"] != titular):
             return SITUACOES[None]  # protocolo de outra pessoa não se distingue de inexistente
         return SITUACOES.get(item["estado"], SITUACOES["pendente"])
+
+
+def _dominio_do_credito(mensagem: str) -> str:
+    """O suporte não executa crédito. Sem classificação (modelo fora do ar), os termos escolhem o agente."""
+    texto = normalizar(mensagem)
+    if any(t in texto for t in ("cartao", "platinum", "gold", "silver", "limite")):
+        return "cartao_credito"
+    return "conta_corrente" if any(t in texto for t in ("emprest", "credito")) else "suporte"
 
 
 def _artefatos(tarefa: dict | None) -> tuple[str, list[dict]]:
