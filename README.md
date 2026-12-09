@@ -32,7 +32,10 @@ flowchart LR
 
 **Tecnologias:** Python, LangGraph, LangChain, ChromaDB, `multilingual-e5-small` (local), Gemini `gemini-3.5-flash-lite`, Gradio, Pydantic.
 
-Arquitetura-alvo com BFA, A2A, MCP e pontos de intervenção humana: [diagrama multiagente](docs/arquitetura/multiagente.md).
+## Arquitetura multiagente (visão-alvo)
+BFA com supervisor, A2A, MCP, snapshots e intervenção humana. **É desenho, não está implementada.** [Código do diagrama](docs/arquitetura/multiagente.md).
+
+![Arquitetura multiagente do Bytebank](docs/arquitetura/multiagente.png)
 
 ## O que é e o que não é
 - **Só dado fictício.** A camada gratuita do Gemini usa o conteúdo enviado.
