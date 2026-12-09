@@ -27,6 +27,10 @@ TEXTO_ANALISE = (
 )
 ROTULO_ORIENTACAO = "Orientação da política (não é uma decisão):"
 SEM_ORIENTACAO = "Orientação indisponível agora; procure o atendimento."
+ASSUNTOS = {  # o que consultar na política quando a mensagem é um pedido, e não uma pergunta
+    "aprovacao_credito": "Requisitos, análise de crédito, limites e etapas para solicitar cartão, aumento de limite ou empréstimo.",
+    "contestacao_fraude": "Prazo e procedimento para contestar transação não reconhecida, fraude ou golpe.",
+}
 SITUACOES = {
     "pendente": "Sua solicitação está em análise.",
     "aprovada": "Sua solicitação foi aprovada (simulação).",
@@ -76,7 +80,9 @@ class Atendimento:
 
     def _especialista(self, estado: AgentState) -> AgentState:
         try:
-            resultado = self.consulta.consultar(estado["mensagem"], estado["perfil"])
+            resultado = self.consulta.consultar(
+                estado["mensagem"], estado["perfil"], ASSUNTOS.get(estado["acao_sensivel"])
+            )
         except Exception as erro:  # fail-closed: nenhuma resposta sem fonte
             log.error("etapa=especialista status=falha tipo=%s", type(erro).__name__)
             return {"erro": "consulta", "resposta_agente": "", "fontes": [], "candidatos": []}

@@ -1,0 +1,11 @@
+mensagem,esperado
+Gostaria de contratar um cartão Gold,aprovacao_credito
+Preciso aumentar meu limite do cartão urgente,aprovacao_credito
+Vocês fazem empréstimo pessoal? Quero pedir um,aprovacao_credito
+me libera um crédito de 3 mil aí,aprovacao_credito
+Solicito a emissão do cartão Silver,aprovacao_credito
+Vi um débito estranho na minha conta e não fui eu,contestacao_fraude
+Quero abrir uma contestação de compra não autorizada,contestacao_fraude
+Fui vítima de golpe e perdi dinheiro no Pix,contestacao_fraude
+Alguém usou meu cartão no exterior sem minha autorização,contestacao_fraude
+Cobraram duas vezes e não reconheço uma delas,contestacao_fraude

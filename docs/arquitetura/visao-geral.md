@@ -27,6 +27,6 @@ Ponto de partida da documentação.
 
 ## Limites conhecidos
 - O reconhecimento de pedidos sensíveis em texto livre não é garantido.
-- Em 9 de 20 pedidos sensíveis medidos, a orientação veio como "não encontrei".
+- Em 3 de 30 pedidos sensíveis medidos, a orientação ainda veio como "não encontrei": frases informais ou com erro de digitação ([resultados](../avaliacao/resultados.md#orientação-nos-pedidos-sensíveis-corrigida-em-2026-12-09)).
 - A avaliação é preliminar: uma rodada e amostra pequena ([resultados](../avaliacao/resultados.md)).
 - As solicitações ficam em memória e se perdem ao reiniciar.

@@ -21,6 +21,7 @@ sequenceDiagram
 1. **`interrupt_before=["decisao_humana"]`:** o grafo para antes do nó de decisão.
 2. **Snapshot:** o checkpointer guarda o estado sob o `thread_id`, que é o protocolo.
 3. **Decisão humana:** o aprovador aprova ou recusa.
+   A orientação mostrada ao solicitante vem da política: a busca usa um assunto fixo por tipo de pedido (crédito ou fraude), nunca texto da pessoa, e o texto não pode prometer aprovação.
 4. **Retomada:** o grafo continua do snapshot. Aprovada, informa a aprovação (simulação).
 5. **Cancelamento:** recusada, a solicitação é encerrada sem executar nada.
 

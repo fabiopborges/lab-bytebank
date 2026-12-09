@@ -30,8 +30,19 @@ Medidos em 2026-12-08 pelos notebooks 03 e 04, com `gemini-3.5-flash-lite` (gera
 ### O que muda
 Para "Qual o prazo para contestar uma transação não reconhecida?", sem RAG o modelo respondeu **até 90 dias**; com RAG, **até 48 horas pelo aplicativo**, que é o que diz a política 30. Sem acesso às políticas, o modelo gera respostas plausíveis e erradas (alucinação); com RAG, responde pelo texto do banco e cita a fonte. O banco é fictício, então a comparação mostra o valor da fundamentação, não a qualidade do modelo.
 
-## Problema de qualidade encontrado
-Em 9 dos 20 pedidos sensíveis, a orientação foi "não encontrei", mesmo havendo política relacionada (ex.: "Clonaram meu cartão e gastaram"). Outro saiu como "indisponível" por falha da API.
+## Orientação nos pedidos sensíveis (corrigida em 2026-12-09)
+**Problema:** em 9 dos 20 pedidos sensíveis, a orientação saía como "não encontrei", mesmo havendo política relacionada (ex.: "Clonaram meu cartão e gastaram"). A causa: a mensagem era tratada como pergunta, e um pedido ("Quero o Silver") não é uma.
+
+**Correção:** no caminho sensível, a busca e a geração passam a ter um assunto fixo por tipo de pedido (crédito ou fraude), escrito por nós e não pela pessoa, e o gerador explica o que a política diz sobre ele. Sem chamada extra ao modelo.
+
+| Conjunto | Antes | Depois |
+|---|---|---|
+| 20 casos usados no desenvolvimento | 11/20 | **18/20** |
+| 10 casos novos, escritos antes da mudança e não usados para ajustá-la | 7/10 | **9/10** |
+
+- Os 27 textos com orientação foram lidos: nenhum afirma aprovação, execução ou registro. Todos em [orientacao.md](orientacao.md).
+- As 3 falhas restantes são frases informais ou com erro de digitação ("qero um cartao de credto", "bora pegar uma grana emprestada"). Terminam em "não encontrei", e o protocolo é aberto do mesmo jeito.
+- Uma rodada, amostra pequena. A seção "Ações sensíveis" do relatório completo ainda não foi regerada com essa mudança.
 
 ## Ressalvas
 - Os casos de intenção e de ações sensíveis foram escritos junto com o código e o prompt: o resultado tende a ser otimista.
