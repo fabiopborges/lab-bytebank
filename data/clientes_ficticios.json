@@ -1,0 +1,25 @@
+{
+  "cli-001": {
+    "nome": "Cliente Fictício A",
+    "conta": {"saldo": 1523.40, "moeda": "BRL"},
+    "fatura": {
+      "total": 289.80,
+      "moeda": "BRL",
+      "vencimento": "2027-01-10",
+      "lancamentos": [
+        {"id": "tx-101", "descricao": "Loja fictícia", "valor": 199.90},
+        {"id": "tx-102", "descricao": "Streaming fictício", "valor": 89.90}
+      ]
+    }
+  },
+  "cli-002": {
+    "nome": "Cliente Fictício B",
+    "conta": {"saldo": 87.15, "moeda": "BRL"},
+    "fatura": {
+      "total": 45.00,
+      "moeda": "BRL",
+      "vencimento": "2027-01-15",
+      "lancamentos": [{"id": "tx-201", "descricao": "Mercado fictício", "valor": 45.00}]
+    }
+  }
+}

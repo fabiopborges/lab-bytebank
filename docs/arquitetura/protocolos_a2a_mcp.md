@@ -1,4 +1,6 @@
-# Protocolos A2A e MCP (desenho, não implementado)
+# Protocolos A2A e MCP
+
+**Estado:** o servidor MCP está implementado ([código](../../src/servidor_mcp/servidor.py)), ainda sem ligação com o chatbot. A2A é só desenho.
 
 Exemplos prontos: [mensagens A2A e schemas MCP](#exemplos-de-mensagens-a2a-e-schemas-mcp).
 
@@ -157,7 +159,7 @@ Os campos pedidos no projeto são **nome** (`name`), **descrição** (`descripti
 
 ## Exemplos de mensagens A2A e schemas MCP
 
-Cenário: pedido de cartão Platinum, que exige decisão humana. Nomes de métodos e campos seguem a **A2A 1.0.0** e o **MCP, revisão 2026-07-28**, consultados em 2026-12-09. São exemplos de desenho: nada disso é executado pelo protótipo.
+Cenário: pedido de cartão Platinum, que exige decisão humana. Nomes de métodos e campos seguem a **A2A 1.0.0** e o **MCP, revisão 2026-07-28**, consultados em 2026-12-09. Os pedidos MCP são testados contra o servidor real (`tests/test_servidor_mcp.py`); os exemplos A2A são de desenho.
 
 ### A2A 1: supervisor envia a tarefa ao agente de cartão (`SendMessage`)
 
@@ -333,7 +335,7 @@ Cenário: pedido de cartão Platinum, que exige decisão humana. Nomes de métod
 }
 ```
 
-Reutilizar o `decisao_id` devolve `isError: true`, sem executar nada.
+A aprovação vale uma vez e só para o mesmo titular, ação e argumentos. Fora disso o resultado é `isError: true`, sem executar nada.
 
 ### MCP 3: leitura de um recurso (`resources/read`)
 

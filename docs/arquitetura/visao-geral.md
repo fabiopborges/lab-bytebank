@@ -11,7 +11,7 @@ Ponto de partida da documentação.
 | Interface Gradio | **Implementado** (local) | [evidências](../evidencias/execucao.md) |
 | Testes automatizados | **Implementado** | [evidências](../evidencias/execucao.md#4-testes-automatizados) |
 | BFA, API Gateway e agentes como serviços | Só desenho | [multiagente](multiagente.md) |
-| A2A, MCP e Agent Cards | Só desenho, com exemplos | [protocolos](protocolos_a2a_mcp.md) |
+| A2A, MCP e Agent Cards | Servidor MCP implementado, fora do fluxo do chatbot; A2A e Agent Cards só desenho | [protocolos](protocolos_a2a_mcp.md) |
 | Autenticação de usuários e do aprovador | Não existe: perfil e código são simulados | — |
 
 ## Duas visões

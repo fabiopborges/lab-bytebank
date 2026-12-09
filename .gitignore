@@ -15,3 +15,6 @@ notebooks/executados/
 # Documentos de planejamento: ficam só na máquina
 /PRJ-N2-ALURA - Políticas Bytebank/
 /PRD -PRJ-N2-ALURA: Políticas Bytebank.md
+
+# Estado local do servidor MCP (aprovações e pedidos)
+estado/

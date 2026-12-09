@@ -38,7 +38,7 @@ flowchart LR
 **Tecnologias:** Python, LangGraph, LangChain, ChromaDB, `multilingual-e5-small` (local), Gemini `gemini-3.5-flash-lite`, Gradio, Pydantic.
 
 ## Arquitetura multiagente (visão-alvo)
-BFA com supervisor, A2A, MCP, snapshots e intervenção humana. **É desenho, não está implementada.** [Código do diagrama](docs/arquitetura/multiagente.md).
+BFA com supervisor, A2A, MCP, snapshots e intervenção humana. **O servidor MCP está implementado; o restante é desenho.** [Código do diagrama](docs/arquitetura/multiagente.md).
 
 ![Arquitetura multiagente do Bytebank](docs/arquitetura/multiagente.png)
 
@@ -47,7 +47,8 @@ Exemplos em JSON: [mensagens A2A e schemas MCP](docs/arquitetura/protocolos_a2a_
 ## O que é e o que não é
 - **Só dado fictício.** A camada gratuita do Gemini usa o conteúdo enviado.
 - Perfil e aprovador são **simulados**: não há autenticação.
-- BFA, agentes como serviços, A2A e MCP estão **só no desenho**.
+- BFA, agentes como serviços e A2A estão **só no desenho**.
+- O [servidor MCP](src/servidor_mcp/servidor.py) funciona sozinho, com dados fictícios, mas o chatbot ainda não o usa. Para subir: definir `BYTEBANK_MCP_TOKENS` no `.env` e rodar `python -m src.servidor_mcp.servidor`.
 - As linhas 51 a 53 (`restrito`) foram acrescentadas ao dataset do curso para testar o acesso. Como o repositório é público, são visíveis.
 - O `gpt-4o-mini` do enunciado foi trocado por causa do desligamento anunciado.
 - O chunking 500/100 não divide nenhuma linha deste CSV.
