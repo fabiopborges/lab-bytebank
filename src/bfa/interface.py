@@ -1,7 +1,12 @@
 """Interface Gradio do modo distribuído: cliente HTTP do BFA, sem grafo nem índice."""
 
+import threading
+
 import gradio as gr
 import httpx
+
+from src import modal
+from src.llm import detalhe
 
 FORA = "Não foi possível falar com o atendimento agora. Procure o atendimento humano do Bytebank."
 COLUNAS_FONTES = ["id", "dominio", "secao", "nivel_acesso"]
@@ -12,15 +17,17 @@ OPERACOES = ["nenhuma", "solicitar_cartao", "solicitar_credito", "registrar_cont
 class ClienteBFA:
     def __init__(self, url: str):
         self.url = url.rstrip("/")
+        self.falha = threading.local()
 
     def _chamar(self, metodo: str, caminho: str, cabecalhos: dict, corpo: dict | None = None):
-        """(dados, None) ou (None, mensagem para a tela)."""
+        """(dados, None) ou (None, mensagem para a tela). A falha técnica fica em `self.falha`."""
         try:
             resposta = httpx.request(metodo, self.url + caminho, headers=cabecalhos, json=corpo, timeout=180)
             if resposta.status_code == 401:
                 return None, "Acesso negado: confira o token ou o código."
             return resposta.raise_for_status().json(), None
-        except (httpx.HTTPError, ValueError, UnicodeEncodeError):
+        except (httpx.HTTPError, ValueError, UnicodeEncodeError) as erro:
+            self.falha.texto = detalhe(erro)
             return None, FORA
 
     @staticmethod
@@ -29,12 +36,13 @@ class ClienteBFA:
 
     def perguntar(self, mensagem: str, token: str):
         if not (mensagem or "").strip():
-            return "Escreva uma mensagem.", "", []
+            return "Escreva uma mensagem.", "", [], ""
+        self.falha.texto = ""
         saida, erro = self._chamar("POST", "/atendimento", self._usuario(token), {"mensagem": mensagem.strip()[:1000]})
         if erro:
-            return erro, "", []
+            return erro, "", [], self.falha.texto
         intencao = f"{saida['classificacao'] or 'não identificada'} (ação sensível: {saida['acao_sensivel']})"
-        return saida["texto_tela"], intencao, [[f[c] for c in COLUNAS_FONTES] for f in saida["fontes"]]
+        return saida["texto_tela"], intencao, [[f[c] for c in COLUNAS_FONTES] for f in saida["fontes"]], saida["erro_tecnico"]
 
     def situacao(self, protocolo: str, token: str) -> str:
         caminho = f"/protocolos/{_seguro(protocolo)}"
@@ -74,8 +82,9 @@ def criar_interface_distribuida(url: str, aviso: str) -> gr.Blocks:
             resposta = gr.Textbox(label="Resposta", lines=8)
             intencao = gr.Textbox(label="Intenção detectada")
             fontes = gr.Dataframe(headers=COLUNAS_FONTES, label="Fontes", interactive=False)
+            erro, ao_terminar = modal.criar_modal()
             for gatilho in (enviar.click, mensagem.submit):
-                gatilho(bfa.perguntar, [mensagem, token], [resposta, intencao, fontes], **privado)
+                ao_terminar(gatilho(bfa.perguntar, [mensagem, token], [resposta, intencao, fontes, erro], **privado))
         with gr.Tab("Consultar protocolo"):
             numero = gr.Textbox(label="Protocolo")
             consultar = gr.Button("Consultar")

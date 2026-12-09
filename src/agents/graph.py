@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from src.agents.decisao import RegistroDecisoes
 from src.agents.sensivel import detectar_por_termos
 from src.agents.state import AgentState
-from src.llm import LLM, LLMIndisponivel
+from src.llm import LLM, LLMIndisponivel, detalhe
 from src.rag.acesso import validar_perfil
 from src.rag.chain import ConsultaRAG
 
@@ -62,10 +62,15 @@ def classificar(llm: LLM, mensagem: str) -> AgentState:
     por_termos = detectar_por_termos(mensagem)
     try:
         saida = llm.estruturado(INSTRUCAO_CLASSIFICACAO, mensagem, Classificacao)
-    except LLMIndisponivel:
+    except LLMIndisponivel as erro:
         log.warning("etapa=classificacao status=falha termos=%s", por_termos)
         if por_termos == "nenhuma":  # nunca segue como pergunta comum
-            return {"erro": "classificacao", "acao_sensivel": "nenhuma", "classificacao": ""}
+            return {
+                "erro": "classificacao",
+                "erro_tecnico": detalhe(erro),
+                "acao_sensivel": "nenhuma",
+                "classificacao": "",
+            }
         return {"classificacao": "suporte", "acao_sensivel": por_termos}
     acao = saida.acao_sensivel if saida.acao_sensivel != "nenhuma" else por_termos
     log.info("etapa=classificacao intencao=%s acao_sensivel=%s", saida.classificacao, acao)
@@ -90,7 +95,13 @@ class Atendimento:
             )
         except Exception as erro:  # fail-closed: nenhuma resposta sem fonte
             log.error("etapa=especialista status=falha tipo=%s", type(erro).__name__)
-            return {"erro": "consulta", "resposta_agente": "", "fontes": [], "candidatos": []}
+            return {
+                "erro": "consulta",
+                "erro_tecnico": detalhe(erro),
+                "resposta_agente": "",
+                "fontes": [],
+                "candidatos": [],
+            }
         return {
             "resposta_agente": resultado.resposta,
             "fontes": resultado.source_documents,
@@ -149,6 +160,7 @@ class Atendimento:
             "acao_sensivel": estado["acao_sensivel"],
             "fontes": estado.get("fontes", []),
             "protocolo": protocolo if sensivel else None,
+            "erro_tecnico": estado.get("erro_tecnico", ""),
         }
 
     def decidir(self, protocolo: str, decisao: str) -> str:

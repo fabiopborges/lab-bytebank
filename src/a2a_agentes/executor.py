@@ -21,6 +21,7 @@ from mcp.client.streamable_http import streamable_http_client
 from src.a2a_agentes.cards import Agente
 from src.agents.graph import ASSUNTOS, ERRO, SEM_ORIENTACAO
 from src.agents.sensivel import detectar_por_termos
+from src.llm import detalhe
 from src.rag.acesso import validar_perfil
 from src.rag.chain import ConsultaRAG
 
@@ -99,7 +100,7 @@ class Especialista(AgentExecutor):
             )
         except Exception as erro:  # fail-closed: nenhuma resposta sem fonte
             log.error("etapa=especialista status=falha tipo=%s", type(erro).__name__)
-            resultado = None
+            resultado, falha = None, detalhe(erro)
 
         if resultado is not None:
             await tarefa.add_artifact(
@@ -109,10 +110,10 @@ class Especialista(AgentExecutor):
         if sensivel:  # mesmo sem orientação, o pedido segue para uma pessoa
             partes = [_texto(EM_ANALISE), _dados({"protocolo": protocolo})]
             if resultado is None:
-                partes.append(_texto(SEM_ORIENTACAO))
+                partes += [_texto(SEM_ORIENTACAO), _dados({"erro": falha})]
             await tarefa.start_work(tarefa.new_agent_message(partes))
         elif resultado is None:
-            await tarefa.failed(tarefa.new_agent_message([_texto(ERRO)]))
+            await tarefa.failed(tarefa.new_agent_message([_texto(ERRO), _dados({"erro": falha})]))
         else:
             await tarefa.complete()
 

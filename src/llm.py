@@ -30,6 +30,23 @@ class LLMIndisponivel(Exception):
     """Erro, cota esgotada ou saída fora do formato."""
 
 
+SEGREDOS = ("GOOGLE_API_KEY", "APPROVER_CODE", "BYTEBANK_A2A_TOKEN", "BYTEBANK_MCP_TOKENS", "BYTEBANK_USUARIOS")
+PADROES_SECRETOS = r"AIza[\w-]{20,}|(?<=key=)[^&\s'\"]+|(?<=Bearer )[^\s'\"]+"
+
+
+def detalhe(erro: Exception) -> str:
+    """Erro técnico para mostrar na tela, sem chaves nem tokens. No log continua só o código."""
+    if isinstance(erro, LLMIndisponivel):
+        return str(erro)
+    texto = f"{type(erro).__name__} codigo={codigo_http(erro)}: {erro}"
+    for nome in SEGREDOS:  # as listas são "token=dono,token=dono"
+        valor = os.getenv(nome, "")
+        partes = [p.partition("=")[0] for p in valor.split(",")] if nome in SEGREDOS[3:] else [valor]
+        for segredo in filter(None, map(str.strip, partes)):
+            texto = texto.replace(segredo, "[oculto]")
+    return re.sub(PADROES_SECRETOS, "[oculto]", texto)[:4000]
+
+
 class LLM(Protocol):
     def estruturado(self, instrucao: str, dados: str, formato: type[T]) -> T: ...
 
@@ -66,7 +83,7 @@ class Gemini:
                 if pausa is not None and passageiro(codigo):
                     time.sleep(pausa)
                     continue
-                raise LLMIndisponivel(f"{type(erro).__name__} codigo={codigo}") from erro
+                raise LLMIndisponivel(detalhe(erro)) from erro
             if not isinstance(saida, formato):
-                raise LLMIndisponivel("saida_invalida")
+                raise LLMIndisponivel("saida_invalida: o modelo respondeu fora do formato esperado")
             return saida

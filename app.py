@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 import gradio as gr
 
-from src import config
+from src import config, modal
 from src.rag.acesso import NIVEIS
 
 if TYPE_CHECKING:
@@ -25,10 +25,10 @@ def codigo_valido(codigo: str) -> bool:
 def criar_interface(atendimento: "Atendimento") -> gr.Blocks:
     def perguntar(mensagem, perfil):
         if not (mensagem or "").strip():
-            return "Escreva uma mensagem.", "", []
+            return "Escreva uma mensagem.", "", [], ""
         saida = atendimento.atender(mensagem.strip(), perfil)
         intencao = f"{saida['classificacao'] or 'não identificada'} (ação sensível: {saida['acao_sensivel']})"
-        return saida["texto_tela"], intencao, [[f[c] for c in COLUNAS_FONTES] for f in saida["fontes"]]
+        return saida["texto_tela"], intencao, [[f[c] for c in COLUNAS_FONTES] for f in saida["fontes"]], saida["erro_tecnico"]
 
     def listar(codigo):
         if not codigo_valido(codigo):
@@ -52,8 +52,9 @@ def criar_interface(atendimento: "Atendimento") -> gr.Blocks:
             resposta = gr.Textbox(label="Resposta", lines=8)
             intencao = gr.Textbox(label="Intenção detectada")
             fontes = gr.Dataframe(headers=COLUNAS_FONTES, label="Fontes", interactive=False)
+            erro, ao_terminar = modal.criar_modal()
             for gatilho in (enviar.click, mensagem.submit):
-                gatilho(perguntar, [mensagem, perfil], [resposta, intencao, fontes], **privado)
+                ao_terminar(gatilho(perguntar, [mensagem, perfil], [resposta, intencao, fontes, erro], **privado))
         with gr.Tab("Consultar protocolo"):
             numero = gr.Textbox(label="Protocolo")
             consultar = gr.Button("Consultar")
@@ -95,6 +96,7 @@ def main() -> None:
         run_history=False,
         enable_monitoring=False,
         mcp_server=False,
+        css=modal.CSS,
     )
 
 

@@ -17,7 +17,7 @@ from src.a2a_agentes.cards import AGENTES
 from src.a2a_agentes.executor import CABECALHO_TITULAR, FERRAMENTAS_POR_TIPO
 from src.agents.graph import ERRO, ROTULO_ORIENTACAO, SEM_ORIENTACAO, SITUACOES, TEXTO_ANALISE, classificar
 from src.bfa.pendencias import Pendencias
-from src.llm import LLM
+from src.llm import LLM, detalhe
 from src.texto import normalizar
 from src.servidor_mcp.banco import Banco
 
@@ -62,6 +62,7 @@ class Supervisor:
         self.segredo_webhook = segredo_do_webhook(token_a2a)
         self._autorizacao = {"Authorization": f"Bearer {token_a2a}", "A2A-Version": "1.0"}
         self._catalogo: dict[str, dict] = {}
+        self._falha = threading.local()  # última falha de A2A desta requisição, para a tela
         # Uma decisão por vez: aprovar e recusar juntos poderiam gravar a aprovação depois da revogação.
         self._trava_decisao = threading.Lock()
 
@@ -88,7 +89,8 @@ class Supervisor:
         try:
             resposta = httpx.post(self.agentes[agente], json=corpo, headers=cabecalhos, timeout=self.espera_s)
             return resposta.raise_for_status().json()["result"]
-        except (httpx.HTTPError, KeyError, ValueError):
+        except (httpx.HTTPError, KeyError, ValueError) as erro:
+            self._falha.texto = f"A2A {metodo} em {agente}: {detalhe(erro)}"
             log.warning("etapa=a2a status=falha agente=%s metodo=%s", agente, metodo)
             return None
 
@@ -102,9 +104,9 @@ class Supervisor:
     def atender(self, mensagem: str, perfil: str, titular: str | None) -> dict:
         saida = classificar(self.llm, mensagem)
         intencao, tipo = saida["classificacao"], saida["acao_sensivel"]
-        base = {"classificacao": intencao, "acao_sensivel": tipo, "fontes": [], "protocolo": None}
+        base = {"classificacao": intencao, "acao_sensivel": tipo, "fontes": [], "protocolo": None, "erro_tecnico": ""}
         if saida.get("erro"):
-            return {**base, "texto_tela": ERRO}
+            return {**base, "texto_tela": ERRO, "erro_tecnico": saida.get("erro_tecnico", "")}
         sensivel = tipo != "nenhuma"
         # Só o agente de suporte registra contestação, mesmo quando o assunto é cartão.
         dominio = "suporte" if tipo == "contestacao_fraude" else intencao
@@ -115,15 +117,22 @@ class Supervisor:
         if sensivel:
             aviso = {"scheme": "Bearer", "credentials": self.segredo_webhook}
             configuracao = {"taskPushNotificationConfig": {"url": self.webhook, "authentication": aviso}}
-        tarefa = None
+        tarefa, self._falha.texto = None, ""
         if agente:
             metadata = {"perfil": perfil, "acao_sensivel": tipo}
             tarefa = self._enviar(agente, [{"text": mensagem}], configuracao=configuracao, metadata=metadata)
 
         texto, fontes = _artefatos(tarefa)
+        if agente is None:
+            base["erro_tecnico"] = f"Nenhum agente disponível para o domínio {dominio} (catálogo A2A)."
+        else:
+            base["erro_tecnico"] = _erro(tarefa) or self._falha.texto
         if not sensivel:
             concluida = tarefa and tarefa["status"]["state"] == "TASK_STATE_COMPLETED" and texto
-            return {**base, "texto_tela": texto, "fontes": fontes} if concluida else {**base, "texto_tela": ERRO}
+            if concluida:
+                return {**base, "texto_tela": texto, "fontes": fontes}
+            falha = base["erro_tecnico"] or "O agente não concluiu a tarefa."
+            return {**base, "texto_tela": ERRO, "erro_tecnico": falha}
 
         protocolo = _protocolo(tarefa)
         if protocolo is None:  # sem tarefa no agente, o pedido ainda chega a uma pessoa, sem execução
@@ -268,6 +277,11 @@ def _artefatos(tarefa: dict | None) -> tuple[str, list[dict]]:
     for fonte in fontes:  # o protobuf devolve inteiros como float
         fonte["id"] = int(fonte["id"])
     return texto, fontes
+
+
+def _erro(tarefa: dict | None) -> str:
+    partes = (tarefa or {}).get("status", {}).get("message", {}).get("parts", [])
+    return next((p["data"]["erro"] for p in partes if "erro" in p.get("data", {})), "")
 
 
 def _protocolo(tarefa: dict | None) -> str | None:

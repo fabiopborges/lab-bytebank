@@ -101,7 +101,7 @@ def aprovar(ambiente, protocolo, acao="solicitar_cartao", parametro="platinum"):
 
 def test_fluxo_completo_do_cartao(ambiente, cliente):
     """Critério da fase: pergunta, pausa, aprovação, execução no MCP e aviso por webhook."""
-    texto, intencao, fontes = cliente.perguntar("Quero o cartão Platinum", ANA)
+    texto, intencao, fontes, _ = cliente.perguntar("Quero o cartão Platinum", ANA)
     assert "Nada foi aprovado" in texto and "resposta simulada" in texto and fontes
     assert "aprovacao_credito" in intencao
     _, linhas = cliente.listar(CODIGO)
