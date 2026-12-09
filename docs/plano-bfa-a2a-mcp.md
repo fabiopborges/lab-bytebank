@@ -15,6 +15,11 @@ Tudo roda em um processo. O código já separa as peças que precisaremos separa
 | Ações sensíveis (só texto de orientação) | Ferramentas MCP que executam **após** a aprovação |
 | `app.py` chamando `Atendimento` direto | Gradio chamando o BFA por HTTP |
 
+## Andamento
+Fases 0 a 3 implementadas; falta a Fase 4. Duas mudanças em relação ao plano:
+- A persistência das pendências usa uma tabela SQLite no BFA ([pendencias.py](../src/bfa/pendencias.py)), e não o checkpoint do LangGraph. O modo local continua com `InMemorySaver`.
+- O BFA usa a porta 8200.
+
 ## Fases
 
 ### Fase 0: sondagem (tamanho P)

@@ -53,6 +53,17 @@ class Banco:
             con.execute("INSERT INTO pedidos VALUES (?, ?, ?, ?, ?)", (pedido_id, decisao_id, titular, acao, dados))
             return pedido_id
 
+    def pedido_de(self, decisao_id: str) -> str | None:
+        with closing(self._conectar()) as con:
+            achado = con.execute("SELECT pedido_id FROM pedidos WHERE decisao_id = ?", (decisao_id,)).fetchone()
+        return achado[0] if achado else None
+
+    def revogar(self, decisao_id: str) -> bool:
+        """Apaga uma aprovação ainda não usada. False se ela já foi executada."""
+        with closing(self._conectar()) as con, con:
+            con.execute("DELETE FROM aprovacoes WHERE decisao_id = ? AND usada = 0", (decisao_id,))
+        return self.pedido_de(decisao_id) is None
+
     def pedidos(self) -> list[tuple[str, str, str]]:
         with closing(self._conectar()) as con:
             return con.execute("SELECT decisao_id, titular, acao FROM pedidos").fetchall()

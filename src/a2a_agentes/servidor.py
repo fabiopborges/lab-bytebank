@@ -25,7 +25,7 @@ from src.rag.chain import ConsultaRAG
 
 HOST = "127.0.0.1"
 MCP_URL = "http://127.0.0.1:8100/mcp"
-WEBHOOK = "http://127.0.0.1:8000/a2a/webhook"
+WEBHOOK = "http://127.0.0.1:8200/a2a/webhook"
 
 
 class ExigeToken:

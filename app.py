@@ -2,12 +2,15 @@
 
 import hmac
 import os
+from typing import TYPE_CHECKING
 
 import gradio as gr
 
 from src import config
-from src.agents.graph import Atendimento, criar_atendimento
 from src.rag.acesso import NIVEIS
+
+if TYPE_CHECKING:
+    from src.agents.graph import Atendimento
 
 AVISO = "**Simulação com dados fictícios. Não informe dado pessoal real:** a mensagem é enviada a um serviço externo."
 COLUNAS_FONTES = ["id", "dominio", "secao", "nivel_acesso"]
@@ -19,7 +22,7 @@ def codigo_valido(codigo: str) -> bool:
     return bool(esperado) and hmac.compare_digest((codigo or "").encode(), esperado.encode())
 
 
-def criar_interface(atendimento: Atendimento) -> gr.Blocks:
+def criar_interface(atendimento: "Atendimento") -> gr.Blocks:
     def perguntar(mensagem, perfil):
         if not (mensagem or "").strip():
             return "Escreva uma mensagem.", "", []
@@ -73,7 +76,18 @@ def criar_interface(atendimento: Atendimento) -> gr.Blocks:
 
 def main() -> None:
     config.configurar_log()
-    criar_interface(criar_atendimento()).launch(
+    modo = os.getenv("BYTEBANK_MODO") or "local"
+    if modo == "local":
+        from src.agents.graph import criar_atendimento
+
+        interface = criar_interface(criar_atendimento())
+    elif modo == "distribuido":  # a interface só fala HTTP com o BFA
+        from src.bfa.interface import criar_interface_distribuida
+
+        interface = criar_interface_distribuida(os.getenv("BYTEBANK_BFA_URL") or "http://127.0.0.1:8200", AVISO)
+    else:
+        raise SystemExit("BYTEBANK_MODO deve ser local ou distribuido")
+    interface.launch(
         server_name="127.0.0.1",
         share=False,
         show_error=False,

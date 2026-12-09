@@ -1,6 +1,6 @@
 # Protocolos A2A e MCP
 
-**Estado:** o [servidor MCP](../../src/servidor_mcp/servidor.py) e os [três agentes A2A](../../src/a2a_agentes/) estão implementados em localhost, ainda sem ligação com o chatbot. O BFA é só desenho.
+**Estado:** o [servidor MCP](../../src/servidor_mcp/servidor.py) e os [três agentes A2A](../../src/a2a_agentes/) estão implementados em localhost e ligados ao chatbot pelo [BFA](../../src/bfa/), no modo distribuído (opcional).
 
 ## Como os agentes decidem (implementado)
 | Passo | Regra |

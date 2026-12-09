@@ -25,6 +25,23 @@ python app.py                 # http://127.0.0.1:7860
 Testes (sem chave): `pytest`. Avaliação (com chave): `python -m src.avaliacao.rodar`.
 Notebooks das etapas 3 e 4: `python notebooks/executar.py` (sem chave usam um LLM simulado, que não mede qualidade).
 
+## Modo distribuído (opcional)
+BFA, três agentes A2A e servidor MCP, cada um em um processo.
+
+1. No `.env`, preencher `APPROVER_CODE`, `BYTEBANK_MCP_TOKENS`, `BYTEBANK_A2A_TOKEN` e `BYTEBANK_USUARIOS` (formatos em `.env.example`) e definir `BYTEBANK_MODO=distribuido`.
+2. Rodar, cada comando em um terminal:
+
+```bash
+python -m src.servidor_mcp.servidor        # porta 8100
+python -m src.a2a_agentes.servidor conta   # 8101
+python -m src.a2a_agentes.servidor cartao  # 8102
+python -m src.a2a_agentes.servidor suporte # 8103
+python -m src.bfa.servidor                 # 8200
+python app.py                              # interface
+```
+
+Na interface, cada pessoa informa o token de `BYTEBANK_USUARIOS`, que define o perfil e o titular. O aprovador escolhe, no painel, a operação a executar.
+
 ## Como funciona
 ```mermaid
 flowchart LR
@@ -38,7 +55,7 @@ flowchart LR
 **Tecnologias:** Python, LangGraph, LangChain, ChromaDB, `multilingual-e5-small` (local), Gemini `gemini-3.5-flash-lite`, Gradio, Pydantic.
 
 ## Arquitetura multiagente (visão-alvo)
-BFA com supervisor, A2A, MCP, snapshots e intervenção humana. **O servidor MCP e os agentes A2A estão implementados; o BFA é desenho.** [Código do diagrama](docs/arquitetura/multiagente.md).
+BFA com supervisor, A2A, MCP, snapshots e intervenção humana. **Implementada em localhost, no modo distribuído (opcional); o padrão continua sendo o modo local.** [Código do diagrama](docs/arquitetura/multiagente.md).
 
 ![Arquitetura multiagente do Bytebank](docs/arquitetura/multiagente.png)
 
@@ -47,9 +64,7 @@ Exemplos em JSON: [mensagens A2A e schemas MCP](docs/arquitetura/protocolos_a2a_
 ## O que é e o que não é
 - **Só dado fictício.** A camada gratuita do Gemini usa o conteúdo enviado.
 - Perfil e aprovador são **simulados**: não há autenticação.
-- O BFA está **só no desenho**.
-- O [servidor MCP](src/servidor_mcp/servidor.py) funciona sozinho, com dados fictícios, mas o chatbot ainda não o usa. Para subir: definir `BYTEBANK_MCP_TOKENS` no `.env` e rodar `python -m src.servidor_mcp.servidor`.
-- Os [agentes A2A](src/a2a_agentes/) sobem um por processo, nas portas 8101 a 8103: definir `BYTEBANK_A2A_TOKEN` e rodar `python -m src.a2a_agentes.servidor conta` (ou `cartao`, `suporte`).
+- O modo padrão é o local. O [modo distribuído](#modo-distribuído-opcional) é uma simulação em localhost: tokens fixos, sem expiração.
 - As linhas 51 a 53 (`restrito`) foram acrescentadas ao dataset do curso para testar o acesso. Como o repositório é público, são visíveis.
 - O `gpt-4o-mini` do enunciado foi trocado por causa do desligamento anunciado.
 - O chunking 500/100 não divide nenhuma linha deste CSV.
