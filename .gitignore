@@ -8,3 +8,6 @@ __pycache__/
 .ipynb_checkpoints/
 chroma_db/
 notebooks/executados/
+
+# Material do curso
+/DOC-PRJ-N2-ALURA - Políticas Bytebank.txt

@@ -1,0 +1,40 @@
+{
+  "conexoes": [
+    {
+      "de": "alvo_agente_conta",
+      "para": "alvo_mcp",
+      "rotulo": "Usa recursos, ferramentas e prompts",
+      "tecnologia": "MCP",
+      "assincrona": false
+    },
+    {
+      "de": "alvo_agente_conta",
+      "para": "alvo_decisao",
+      "rotulo": "Cria solicitação e relê decisão",
+      "tecnologia": "API síncrona",
+      "assincrona": false
+    },
+    {
+      "de": "alvo_agente_conta",
+      "para": "alvo_snapshot_db",
+      "rotulo": "Grava snapshots e situação",
+      "tecnologia": "MongoDB",
+      "assincrona": false,
+      "acesso": "grava"
+    },
+    {
+      "de": "alvo_agente_conta",
+      "para": "alvo_bfa",
+      "rotulo": "Notifica resultado da tarefa longa",
+      "tecnologia": "A2A (webhook)",
+      "assincrona": true
+    },
+    {
+      "de": "alvo_decisao",
+      "para": "alvo_agente_conta",
+      "rotulo": "Avisa que há decisão",
+      "tecnologia": "callback HTTP",
+      "assincrona": true
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "journey_id": "pro-consulta",
+  "titulo": "Protótipo: perguntar sobre uma política",
+  "titulo_pagina": "Protótipo: perguntar sobre uma política",
+  "nota": "Visão A (protótipo local, executável). Perfil de acesso simulado.",
+  "mensagens": [
+    {"ordem": 1, "de": "a_solicitante", "para": "pro_ui_gradio", "rotulo": "Envia pergunta e escolhe o perfil", "protocolo": "navegador local", "assincrona": false, "tipo": "chamada"},
+    {"ordem": 2, "de": "pro_ui_gradio", "para": "pro_grafo", "rotulo": "Entrega mensagem e perfil", "protocolo": "em processo", "assincrona": false, "tipo": "chamada"},
+    {"ordem": 3, "de": "pro_grafo", "para": "x_llm", "rotulo": "Classifica intenção e ação sensível", "protocolo": "HTTPS", "assincrona": false, "tipo": "chamada"},
+    {"ordem": 4, "de": "pro_grafo", "para": "pro_agentes", "rotulo": "Roteia ao especialista", "protocolo": "aresta condicional", "assincrona": false, "tipo": "chamada"},
+    {"ordem": 5, "de": "pro_agentes", "para": "pro_consulta_rag", "rotulo": "Consulta políticas com o perfil", "protocolo": "em processo", "assincrona": false, "tipo": "chamada"},
+    {"ordem": 6, "de": "pro_consulta_rag", "para": "pro_indice", "rotulo": "Busca trechos filtrados por perfil", "protocolo": "em processo", "assincrona": false, "tipo": "chamada", "acesso": "le"},
+    {"ordem": 7, "de": "pro_consulta_rag", "para": "x_llm", "rotulo": "Re-ranqueia e gera, ou se abstém", "protocolo": "HTTPS", "assincrona": false, "tipo": "chamada"},
+    {"ordem": 8, "de": "pro_consulta_rag", "para": "pro_agentes", "rotulo": "Devolve resposta e fontes", "protocolo": "em processo", "assincrona": false, "tipo": "retorno"},
+    {"ordem": 9, "de": "pro_agentes", "para": "pro_grafo", "rotulo": "Devolve resposta do especialista", "protocolo": "em processo", "assincrona": false, "tipo": "retorno"},
+    {"ordem": 10, "de": "pro_grafo", "para": "pro_grafo", "rotulo": "Sintetiza resposta e fontes sem LLM", "protocolo": "em processo", "assincrona": false, "tipo": "self"},
+    {"ordem": 11, "de": "pro_grafo", "para": "pro_ui_gradio", "rotulo": "Devolve resposta, intenção e fontes", "protocolo": "em processo", "assincrona": false, "tipo": "retorno"},
+    {"ordem": 12, "de": "pro_ui_gradio", "para": "a_solicitante", "rotulo": "Mostra resposta, intenção e fontes", "protocolo": "navegador local", "assincrona": false, "tipo": "retorno"}
+  ]
+}
