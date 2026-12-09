@@ -1,6 +1,6 @@
 # Time de IA do Bytebank
 
-Planilha com a aba de carreira em Y: [Google Sheets](https://docs.google.com/spreadsheets/d/e/2PACX-1vT45aBomFO189QcSYNPN8jdCEV93HYSizMHmkXoiedlsWCagAy3jqOh_R_Hqt0ovzHrMn6WFuhbNZJ6/pubhtml).
+Planilha com a aba de carreira em Y: [Google Sheets](https://docs.google.com/spreadsheets/d/1inQVGN5ZOrqi_1hpYbdB5w2rd3wJXblPq5OVcGWxU-w/edit?usp=sharing).
 
 | Cargo | Nível | Relação com o projeto | Carreira em Y |
 |---|---|---|---|
