@@ -1,9 +1,11 @@
 # Protocolos A2A e MCP (desenho, não implementado)
 
+Exemplos prontos: [mensagens A2A e schemas MCP](#exemplos-de-mensagens-a2a-e-schemas-mcp).
+
 | Critério | A2A | MCP |
 |---|---|---|
 | Foco | Agente conversa com agente | Agente usa ferramentas e dados |
-| Estado | Tarefas com ciclo de vida | Sessão com o servidor; cada chamada é pontual |
+| Estado | Tarefas com ciclo de vida | Sem sessão (revisão 2026-07-28): cada pedido leva versão e capacidades em `_meta` |
 | Complexidade | Descoberta, tarefas, notificações | Menor: ferramentas, recursos, prompts |
 | No Bytebank | Supervisor e especialistas | Especialistas e operações bancárias |
 
@@ -22,35 +24,401 @@
 | Suporte | SSE | Webhook (contestação de fraude) | Polling |
 
 ## Agent Cards
+
+Os campos pedidos no projeto são **nome** (`name`), **descrição** (`description`), **URL** (`supportedInterfaces[].url`), **skills** (`skills`) e **versão** (`version`).
+
 ```json
 [
-  {"name": "agente-conta-corrente", "description": "Conta, tarifas, Pix e empréstimo", "url": "https://agentes.bytebank.example/conta", "version": "1.0.0", "skills": [{"id": "politicas_conta"}, {"id": "solicitar_credito"}]},
-  {"name": "agente-cartao-credito", "description": "Cartões, fatura e limite", "url": "https://agentes.bytebank.example/cartao", "version": "1.0.0", "skills": [{"id": "politicas_cartao"}, {"id": "solicitar_cartao"}]},
-  {"name": "agente-suporte", "description": "Canais, segurança, LGPD e demais temas", "url": "https://agentes.bytebank.example/suporte", "version": "1.0.0", "skills": [{"id": "politicas_suporte"}, {"id": "registrar_contestacao"}]}
+  {
+    "name": "agente-conta-corrente",
+    "description": "Conta, tarifas, Pix e empréstimo",
+    "version": "1.0.0",
+    "supportedInterfaces": [
+      {
+        "url": "https://agentes.bytebank.example/conta",
+        "protocolBinding": "JSONRPC",
+        "protocolVersion": "1.0"
+      }
+    ],
+    "capabilities": {
+      "streaming": true,
+      "pushNotifications": true
+    },
+    "defaultInputModes": [
+      "text/plain"
+    ],
+    "defaultOutputModes": [
+      "text/plain",
+      "application/json"
+    ],
+    "skills": [
+      {
+        "id": "politicas_conta",
+        "name": "Políticas de conta",
+        "description": "Responde sobre conta corrente citando a fonte",
+        "tags": [
+          "conta_corrente"
+        ]
+      },
+      {
+        "id": "solicitar_credito",
+        "name": "Empréstimo",
+        "description": "Abre pedido de empréstimo, sempre com decisão humana",
+        "tags": [
+          "conta_corrente"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "agente-cartao-credito",
+    "description": "Cartões, fatura e limite",
+    "version": "1.0.0",
+    "supportedInterfaces": [
+      {
+        "url": "https://agentes.bytebank.example/cartao",
+        "protocolBinding": "JSONRPC",
+        "protocolVersion": "1.0"
+      }
+    ],
+    "capabilities": {
+      "streaming": true,
+      "pushNotifications": true
+    },
+    "defaultInputModes": [
+      "text/plain"
+    ],
+    "defaultOutputModes": [
+      "text/plain",
+      "application/json"
+    ],
+    "skills": [
+      {
+        "id": "politicas_cartao",
+        "name": "Políticas de cartão",
+        "description": "Responde sobre cartões citando a fonte",
+        "tags": [
+          "cartao_credito"
+        ]
+      },
+      {
+        "id": "solicitar_cartao",
+        "name": "Solicitar cartão",
+        "description": "Abre pedido de cartão, sempre com decisão humana",
+        "tags": [
+          "cartao_credito"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "agente-suporte",
+    "description": "Canais, segurança, LGPD e demais temas",
+    "version": "1.0.0",
+    "supportedInterfaces": [
+      {
+        "url": "https://agentes.bytebank.example/suporte",
+        "protocolBinding": "JSONRPC",
+        "protocolVersion": "1.0"
+      }
+    ],
+    "capabilities": {
+      "streaming": true,
+      "pushNotifications": true
+    },
+    "defaultInputModes": [
+      "text/plain"
+    ],
+    "defaultOutputModes": [
+      "text/plain",
+      "application/json"
+    ],
+    "skills": [
+      {
+        "id": "politicas_suporte",
+        "name": "Políticas de suporte",
+        "description": "Responde sobre atendimento e segurança citando a fonte",
+        "tags": [
+          "suporte"
+        ]
+      },
+      {
+        "id": "registrar_contestacao",
+        "name": "Contestar transação",
+        "description": "Abre contestação, sempre com decisão humana",
+        "tags": [
+          "suporte"
+        ]
+      }
+    ]
+  }
 ]
 ```
 
-## Exemplos ilustrativos
-Conferir os nomes de método e campos na versão vigente das especificações antes de implementar.
+## Exemplos de mensagens A2A e schemas MCP
 
-Mensagem A2A (JSON-RPC):
+Cenário: pedido de cartão Platinum, que exige decisão humana. Nomes de métodos e campos seguem a **A2A 1.0.0** e o **MCP, revisão 2026-07-28**, consultados em 2026-12-09. São exemplos de desenho: nada disso é executado pelo protótipo.
+
+### A2A 1: supervisor envia a tarefa ao agente de cartão (`SendMessage`)
+
 ```json
-{"jsonrpc": "2.0", "id": "1", "method": "message/send",
- "params": {"message": {"role": "user", "messageId": "m-001",
-   "parts": [{"kind": "text", "text": "Quero o cartão Platinum"}]}}}
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "SendMessage",
+  "params": {
+    "message": {
+      "messageId": "msg-001",
+      "role": "ROLE_USER",
+      "parts": [
+        {
+          "text": "Quero o cartão Platinum"
+        }
+      ]
+    },
+    "configuration": {
+      "acceptedOutputModes": [
+        "text/plain"
+      ],
+      "taskPushNotificationConfig": {
+        "url": "https://bfa.bytebank.example/a2a/webhook",
+        "authentication": {
+          "scheme": "Bearer",
+          "credentials": "<token>"
+        }
+      }
+    }
+  }
+}
 ```
 
-Ferramenta MCP (muta dados):
+### A2A 2: o agente devolve a tarefa ainda em andamento
+
 ```json
-{"name": "solicitar_cartao", "description": "Abre a solicitação aprovada",
- "inputSchema": {"type": "object", "required": ["modalidade", "decisao_id"],
-   "properties": {"modalidade": {"enum": ["silver", "gold", "platinum"]}, "decisao_id": {"type": "string"}}}}
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "task": {
+      "id": "tarefa-7f3a",
+      "contextId": "atendimento-91c2",
+      "status": {
+        "state": "TASK_STATE_WORKING",
+        "message": {
+          "messageId": "msg-002",
+          "role": "ROLE_AGENT",
+          "parts": [
+            {
+              "text": "Em análise humana. Nada foi aprovado."
+            },
+            {
+              "data": {
+                "protocolo": "dec-5521"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
 ```
 
-Recurso MCP (só leitura; o titular vem do token, nunca do pedido):
+### A2A 3: aviso por webhook depois da decisão
+
+`POST https://bfa.bytebank.example/a2a/webhook`, com `Content-Type: application/a2a+json`. Aprovada termina em `TASK_STATE_COMPLETED`; recusada, em `TASK_STATE_REJECTED` (escolha deste desenho).
+
 ```json
-{"uri": "bytebank://conta/saldo", "name": "consultar_saldo", "mimeType": "application/json"}
+{
+  "statusUpdate": {
+    "taskId": "tarefa-7f3a",
+    "contextId": "atendimento-91c2",
+    "status": {
+      "state": "TASK_STATE_COMPLETED",
+      "timestamp": "2026-12-09T14:30:00Z"
+    }
+  }
+}
 ```
+
+### MCP 1: schema de uma ferramenta (mutação), item de `tools/list`
+
+```json
+{
+  "name": "solicitar_cartao",
+  "description": "Abre o pedido de cartão já aprovado por uma pessoa",
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "modalidade",
+      "decisao_id"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "modalidade": {
+        "type": "string",
+        "enum": [
+          "silver",
+          "gold",
+          "platinum"
+        ]
+      },
+      "decisao_id": {
+        "type": "string",
+        "description": "Aprovação de uso único"
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "pedido_id",
+      "situacao"
+    ],
+    "properties": {
+      "pedido_id": {
+        "type": "string"
+      },
+      "situacao": {
+        "type": "string"
+      }
+    }
+  }
+}
+```
+
+### MCP 2: chamada e resultado (`tools/call`)
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "tools/call",
+  "params": {
+    "name": "solicitar_cartao",
+    "arguments": {
+      "modalidade": "platinum",
+      "decisao_id": "dec-5521"
+    },
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "agente-cartao-credito",
+        "version": "1.0.0"
+      },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}
+```
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "result": {
+    "resultType": "complete",
+    "isError": false,
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"pedido_id\": \"ped-0192\", \"situacao\": \"registrado\"}"
+      }
+    ],
+    "structuredContent": {
+      "pedido_id": "ped-0192",
+      "situacao": "registrado"
+    }
+  }
+}
+```
+
+Reutilizar o `decisao_id` devolve `isError: true`, sem executar nada.
+
+### MCP 3: leitura de um recurso (`resources/read`)
+
+O titular vem do token da conexão, nunca dos parâmetros.
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "resources/read",
+  "params": {
+    "uri": "bytebank://conta/saldo",
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "agente-cartao-credito",
+        "version": "1.0.0"
+      },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}
+```
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "result": {
+    "resultType": "complete",
+    "cacheScope": "private",
+    "ttlMs": 0,
+    "contents": [
+      {
+        "uri": "bytebank://conta/saldo",
+        "mimeType": "application/json",
+        "text": "{\"saldo\": 1523.40, \"moeda\": \"BRL\"}"
+      }
+    ]
+  }
+}
+```
+
+### MCP 4: prompt do especialista (`prompts/get`)
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 4,
+  "method": "prompts/get",
+  "params": {
+    "name": "especialista_cartao",
+    "_meta": {
+      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+      "io.modelcontextprotocol/clientInfo": {
+        "name": "agente-cartao-credito",
+        "version": "1.0.0"
+      },
+      "io.modelcontextprotocol/clientCapabilities": {}
+    }
+  }
+}
+```
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 4,
+  "result": {
+    "resultType": "complete",
+    "description": "Instruções do especialista em cartão",
+    "messages": [
+      {
+        "role": "user",
+        "content": {
+          "type": "text",
+          "text": "Responda somente com as políticas recuperadas e nunca afirme que um pedido foi aprovado."
+        }
+      }
+    ]
+  }
+}
+```
+
+Referências: [A2A](https://a2a-protocol.org/latest/specification/) e MCP ([ferramentas](https://modelcontextprotocol.io/specification/latest/server/tools), [recursos](https://modelcontextprotocol.io/specification/latest/server/resources), [prompts](https://modelcontextprotocol.io/specification/latest/server/prompts)).
 
 ## Memória
 | Tipo | O que guarda | No chatbot |

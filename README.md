@@ -9,6 +9,11 @@ Protótipo de portfólio para um banco **fictício**: responde sobre políticas 
 
 **Solução:** RAG com controle de acesso, três agentes especializados em um grafo e pausa obrigatória para decisão humana.
 
+## Evidências de execução
+![Aplicação respondendo com a fonte](docs/evidencias/1-consulta.png)
+
+[Perguntas e respostas, controle de acesso, decisão humana e testes](docs/evidencias/execucao.md).
+
 ## Como rodar
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -37,6 +42,8 @@ BFA com supervisor, A2A, MCP, snapshots e intervenção humana. **É desenho, n�
 
 ![Arquitetura multiagente do Bytebank](docs/arquitetura/multiagente.png)
 
+Exemplos em JSON: [mensagens A2A e schemas MCP](docs/arquitetura/protocolos_a2a_mcp.md#exemplos-de-mensagens-a2a-e-schemas-mcp).
+
 ## O que é e o que não é
 - **Só dado fictício.** A camada gratuita do Gemini usa o conteúdo enviado.
 - Perfil e aprovador são **simulados**: não há autenticação.
@@ -52,6 +59,8 @@ BFA com supervisor, A2A, MCP, snapshots e intervenção humana. **É desenho, n�
 - Garantir "nada é aprovado sem pessoa" é diferente de garantir "todo pedido chega à pessoa".
 
 ## Documentação
-- Governança: [princípios](docs/governanca/principios_eticos.md) e [time](docs/governanca/time_ia.md) ([Google Sheets](https://docs.google.com/spreadsheets/d/e/2PACX-1vT45aBomFO189QcSYNPN8jdCEV93HYSizMHmkXoiedlsWCagAy3jqOh_R_Hqt0ovzHrMn6WFuhbNZJ6/pubhtml))
+- Comece por aqui: [visão geral](docs/arquitetura/visao-geral.md) (o que está implementado e o que é desenho)
+- Execução: [evidências](docs/evidencias/execucao.md) e [avaliação](docs/avaliacao/resultados.md)
+- Governança: [princípios](docs/governanca/principios_eticos.md) e [time e carreira em Y](docs/governanca/time_ia.md#carreira-em-y) ([Google Sheets](https://docs.google.com/spreadsheets/d/e/2PACX-1vT45aBomFO189QcSYNPN8jdCEV93HYSizMHmkXoiedlsWCagAy3jqOh_R_Hqt0ovzHrMn6WFuhbNZJ6/pubhtml))
 - Arquitetura: [pipeline RAG](docs/arquitetura/rag_pipeline.md), [grafo](docs/arquitetura/grafo.md), [multiagente](docs/arquitetura/multiagente.md), [A2A e MCP](docs/arquitetura/protocolos_a2a_mcp.md), [HITL](docs/arquitetura/hitl.md), [glossário](docs/arquitetura/glossario.md) ([Google Sheets](https://docs.google.com/spreadsheets/d/e/2PACX-1vSN80cI-hCk50V8OdEjfZncJv7zfrvdLRGKUHtCHhYhDp8a3PlgN-xWblE-RD0SrFisOayVWES6IjRG/pubhtml))
 - Decisões: [ADR-001](docs/arquitetura/ADR-001-rag-vs-finetuning.md), [ADR-002](docs/arquitetura/ADR-002-embeddings.md), [ADR-003](docs/arquitetura/ADR-003-metadados.md)

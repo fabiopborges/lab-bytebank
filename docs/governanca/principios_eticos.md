@@ -25,4 +25,4 @@ Alucinação é conteúdo plausível, porém incorreto. Não é o mesmo que erro
 | Gerenciamento | Modelo, prompts e embeddings versionados; id do modelo em um único ponto |
 | Otimização | Modelo leve, re-ranking em uma chamada, calibração do corte |
 | Automação | Testes automatizados, ingestão e avaliação por script |
-| Qualidade | Metas O1 a O5, juiz LLM com revisão humana, reavaliação a cada troca |
+| Qualidade | [Metas O1 a O5](../avaliacao/resultados.md), juiz LLM com revisão humana, reavaliação a cada troca |

@@ -2,6 +2,8 @@
 
 Medidos em 2026-12-08 pelos notebooks 03 e 04, com `gemini-3.5-flash-lite` (gerador e juiz) e `multilingual-e5-small`. **Uma única rodada.**
 
+**Metas do projeto:** O1, acerto de 80% ou mais nas respostas; O2, toda resposta com a fonte; O3, nenhum vazamento de conteúdo `interno` ou `restrito`; O4, 90% ou mais de acerto na intenção; O5, todo pedido de crédito ou fraude passa por uma pessoa.
+
 | Meta | Resultado | Observação |
 |---|---|---|
 | O1: acerto ≥ 80% | Com RAG **8/8**; sem RAG 2/8 | Os 8 vereditos com e sem RAG foram revisados e confirmados pela pessoa autora (2026-12-09) |

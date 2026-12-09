@@ -1,4 +1,4 @@
-"""Interface Gradio local. Perfil e aprovador são simulados (ADR 238)."""
+"""Interface Gradio local. Perfil e aprovador são simulados (ver docs/arquitetura/visao-geral.md)."""
 
 import hmac
 import os

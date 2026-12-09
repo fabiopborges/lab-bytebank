@@ -5,11 +5,11 @@
 | Critério | `multilingual-e5-small` (escolhido) | `bge-m3` | API proprietária |
 |---|---|---|---|
 | Execução | Local, CPU | Local, mais pesado | Externa |
-| Dimensão (*) | 384 | 1024 | 1536 ou mais |
-| Janela em tokens (*) | 512 | 8192 | milhares |
+| Dimensão | 384 | 1024 | Varia por modelo |
+| Janela em tokens | 512 | 8192 | Varia por modelo |
 | Multilíngue | Sim | Sim | Sim |
 
-(*) Conferir nas páginas oficiais dos modelos antes de publicar.
+Valores conferidos em 2026-12-09: e5-small no modelo instalado; `bge-m3` na [página do modelo](https://huggingface.co/BAAI/bge-m3).
 
 **Decisão:** modelo local, para o corpus não sair do ambiente na indexação. A pergunta e os trechos escolhidos ainda vão ao LLM externo. Plano B: `bge-m3`, se a recuperação falhar.
 

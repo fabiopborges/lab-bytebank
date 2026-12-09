@@ -1,4 +1,4 @@
-"""Barreira em código para ação sensível (ADR 240). Falso positivo é aceito."""
+"""Barreira em código para ação sensível (ver docs/arquitetura/hitl.md). Falso positivo é aceito."""
 
 import re
 

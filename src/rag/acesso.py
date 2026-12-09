@@ -1,4 +1,4 @@
-"""Regra de acesso (ADR 239): perfil -> níveis visíveis."""
+"""Regra de acesso (ver ADR-003): perfil -> níveis visíveis."""
 
 NIVEIS = ("publico", "interno", "restrito")
 
